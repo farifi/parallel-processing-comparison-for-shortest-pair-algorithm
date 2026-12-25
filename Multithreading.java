@@ -84,7 +84,6 @@ public class Multithreading {
 
                 totalTime += executionTime;
 
-                // Check whether all runs produce the same results
                 if (finalResult == null) {
                     finalResult = result;
                 } else if (!Arrays.equals(
@@ -114,12 +113,11 @@ public class Multithreading {
             printResult(finalResult);
 
         } finally {
-            // Shut down the thread pool
             executor.shutdown();
         }
     }
 
-    // Parallel implementation of Dijkstra's algorithm
+    // Parallel implementation - Dijkstra's algorithm
     private static Result dijkstraParallel(
             int[][] graph, ExecutorService executor)
             throws InterruptedException, ExecutionException {
@@ -137,7 +135,7 @@ public class Multithreading {
         // Set the source distance to zero
         distance[SOURCE] = 0;
 
-        // Process vertices one by one
+        // To process vertices one by one
         for (int iteration = 0; iteration < n; iteration++) {
 
             // Store tasks for finding minimum vertices in each partition
