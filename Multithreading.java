@@ -46,9 +46,7 @@ public class Multithreading {
         }
     }
 
-    public static void main(String[] args)
-            throws InterruptedException, ExecutionException {
-
+    public static void main(String[] args) throws InterruptedException, ExecutionException {
         // Generate the graph using method from ShortestPath.java
         int[][] graph = ShortestPath.generateGraph(VERTICES);
 
@@ -63,8 +61,7 @@ public class Multithreading {
         }
 
         // Create a fixed thread pool
-        ExecutorService executor =
-                Executors.newFixedThreadPool(THREAD_COUNT);
+        ExecutorService executor = Executors.newFixedThreadPool(THREAD_COUNT);
 
         long totalTime = 0;
         Result finalResult = null;
@@ -86,27 +83,17 @@ public class Multithreading {
 
                 if (finalResult == null) {
                     finalResult = result;
-                } else if (!Arrays.equals(
-                        finalResult.distance, result.distance)
-                        || !Arrays.equals(
-                        finalResult.predecessor, result.predecessor)) {
-
-                    throw new IllegalStateException(
-                            "Different results detected between runs.");
+                } else if (!Arrays.equals(finalResult.distance, result.distance) || !Arrays.equals(finalResult.predecessor, result.predecessor)) {
+                    throw new IllegalStateException("Different results detected between runs.");
                 }
 
-                System.out.printf(
-                        "Run %d: %.3f ms%n",
-                        run, executionTime / 1_000_000.0);
+                System.out.printf("Run %d: %.3f ms%n", run, executionTime / 1_000_000.0);
             }
 
             // Calculate average execution time
-            double averageTime =
-                    (totalTime / (double) RUNS) / 1_000_000.0;
+            double averageTime = ( totalTime / (double) RUNS ) / 1_000_000.0;
 
-            System.out.printf(
-                    "%nAverage Execution Time: %.3f ms%n",
-                    averageTime);
+            System.out.printf( "%nAverage Execution Time: %.3f ms%n", averageTime);
 
             // Display final shortest paths
             System.out.println("\nShortest Path Results:");
@@ -118,12 +105,8 @@ public class Multithreading {
     }
 
     // Parallel implementation - Dijkstra's algorithm
-    private static Result dijkstraParallel(
-            int[][] graph, ExecutorService executor)
-            throws InterruptedException, ExecutionException {
-
+    private static Result dijkstraParallel(int[][] graph, ExecutorService executor) throws InterruptedException, ExecutionException {
         int n = graph.length;
-
         int[] distance = new int[n];
         int[] predecessor = new int[n];
         boolean[] visited = new boolean[n];
@@ -139,17 +122,14 @@ public class Multithreading {
         for (int iteration = 0; iteration < n; iteration++) {
 
             // Store tasks for finding minimum vertices in each partition
-            List<Callable<VertexInfo>> minimumTasks =
-                    new ArrayList<>();
+            List<Callable<VertexInfo>> minimumTasks = new ArrayList<>();
 
             // Divide vertices among four threads (data partitioning)
             for (int thread = 0; thread < THREAD_COUNT; thread++) {
 
-                final int start =
-                        thread * n / THREAD_COUNT;
+                final int start = thread * n / THREAD_COUNT;
 
-                final int end =
-                        (thread + 1) * n / THREAD_COUNT;
+                final int end = (thread + 1) * n / THREAD_COUNT;
 
                 minimumTasks.add(() -> {
 
@@ -160,23 +140,19 @@ public class Multithreading {
                     // within this thread's partition
                     for (int v = start; v < end; v++) {
 
-                        if (!visited[v]
-                                && distance[v] < partitionDistance) {
-
+                        if (!visited[v] && distance[v] < partitionDistance) {
                             partitionDistance = distance[v];
                             partitionVertex = v;
                         }
                     }
 
                     // Return the minimum vertex information from this partition
-                    return new VertexInfo(
-                            partitionVertex, partitionDistance);
+                    return new VertexInfo(partitionVertex, partitionDistance);
                 });
             }
 
             // Execute all minimum-finding tasks
-            List<Future<VertexInfo>> minimumResults =
-                    executor.invokeAll(minimumTasks);
+            List<Future<VertexInfo>> minimumResults = executor.invokeAll(minimumTasks);
 
             int selectedVertex = -1;
             int minimumDistance = INF;
@@ -186,8 +162,7 @@ public class Multithreading {
 
                 VertexInfo info = future.get();
 
-                if (info.vertex != -1
-                        && info.distance < minimumDistance) {
+                if (info.vertex != -1 && info.distance < minimumDistance) {
 
                     minimumDistance = info.distance;
                     selectedVertex = info.vertex;
@@ -204,32 +179,24 @@ public class Multithreading {
             visited[u] = true;
 
             // Store tasks for updating shortest distances (data partitioning)
-            List<Callable<Void>> updateTasks =
-                    new ArrayList<>();
+            List<Callable<Void>> updateTasks = new ArrayList<>();
 
             // Divide destination vertices among four threads
             for (int thread = 0; thread < THREAD_COUNT; thread++) {
 
-                final int start =
-                        thread * n / THREAD_COUNT;
+                final int start = thread * n / THREAD_COUNT;
 
-                final int end =
-                        (thread + 1) * n / THREAD_COUNT;
+                final int end = (thread + 1) * n / THREAD_COUNT;
 
                 updateTasks.add(() -> {
 
                     // Update distances in this partition
                     for (int v = start; v < end; v++) {
 
-                        if (!visited[v]
-                                && graph[u][v] > 0
-                                && distance[u] != INF) {
-
-                            int newDistance =
-                                    distance[u] + graph[u][v];
+                        if (!visited[v] && graph[u][v] > 0 && distance[u] != INF) {
+                            int newDistance = distance[u] + graph[u][v];
 
                             if (newDistance < distance[v]) {
-
                                 distance[v] = newDistance;
                                 predecessor[v] = u;
                             }
@@ -240,8 +207,7 @@ public class Multithreading {
                 });
             }
 
-            List<Future<Void>> updateResults =
-                    executor.invokeAll(updateTasks);
+            List<Future<Void>> updateResults = executor.invokeAll(updateTasks);
 
             for (Future<Void> future : updateResults) {
                 future.get();
@@ -263,16 +229,13 @@ public class Multithreading {
             } else {
                 System.out.print(result.distance[v]);
                 System.out.print(" | Path: ");
-                System.out.println(
-                        buildPath(v, result.predecessor));
+                System.out.println(buildPath(v, result.predecessor));
             }
         }
     }
 
     // Reconstruct the shortest path using predecessors
-    private static String buildPath(
-            int vertex, int[] predecessor) {
-
+    private static String buildPath(int vertex, int[] predecessor) {
         List<Integer> path = new ArrayList<>();
 
         int current = vertex;
