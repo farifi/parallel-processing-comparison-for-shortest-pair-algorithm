@@ -14,13 +14,13 @@ public class PathResult {
     }
 
     public void printPaths() {
+
+        System.out.println("\n  Vertex | Distance | Path");
+        System.out.println("  -------+----------+---------------------------");
+
         for (int v = 0; v < distance.length; v++) {
-            if (distance[v] == INF) {
-                System.out.println("V" + v + " | Unreachable");
-            } else {
-                System.out.println(
-                    "V" + v + " | Distance: " + distance[v] + " | Path: " + buildPath(v));
-            }
+            boolean reached = distance[v] != INF;
+            System.out.printf("  V%-5d | %8s | %s%n", v, reached ? distance[v] : "-", reached ? buildPath(v) : "Unreachable");
         }
     }
 
