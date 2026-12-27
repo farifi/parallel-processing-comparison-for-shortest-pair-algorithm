@@ -4,13 +4,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class Main {
-    private static final int THREADS = 4;
+    private static final int THREADS = 2;
     private static final int RUNS = 5;
     private static final String LINE = "+----------+-----------------+-----------------+";
 
     public static void main(String[] args) throws Exception {
         
-        int[] sizes = {10000, 20000};
+        int[] sizes = {10, 1000, 5000, 10000, 20000};
         List<String> summary = new ArrayList<>();
         ExecutorService executor = Executors.newFixedThreadPool(THREADS);
 

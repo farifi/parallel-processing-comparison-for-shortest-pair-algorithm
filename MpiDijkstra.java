@@ -9,7 +9,7 @@ public class MpiDijkstra {
         int rank = MPI.COMM_WORLD.Rank();
         int p = MPI.COMM_WORLD.Size();
 
-        int[] sizes = {10000, 20000};
+        int[] sizes = {10, 1000, 5000, 10000, 20000};
 
         String line = "+----------+-----------------+-----------------+";
         String border = "+----------+-----------------+-----------------+---------+";
@@ -125,7 +125,7 @@ public class MpiDijkstra {
         //  source vertex
         int u = 0, du = 0;
 
-        if (start == 0) {
+        if (start == 0 && size > 0) {
             dist[0] = 0;
             visited[0] = true;
         }

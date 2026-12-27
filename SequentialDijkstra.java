@@ -12,25 +12,33 @@ public class SequentialDijkstra implements DijkstraSolver {
         Arrays.fill(predecessor, -1);
         distance[source] = 0;
 
-        for (int count = 0; count < n; count++) {
-            // Find the nearest unvisited vertex
-            int u = -1;
-            for (int v = 0; v < n; v++) {
-                if (!visited[v] && (u == -1 || distance[v] < distance[u])) {
-                    u = v;
-                }
-            }
-            visited[u] = true;
+        int u = source;
+        visited[source] = true;
 
-            // Update its neighbours
+        for (int step = 0; step < n; step++) {
+            int min = -1;
+
             for (int v = 0; v < n; v++) {
-                int newDistance = distance[u] + graph.weight(u, v);
-                if (!visited[v] && newDistance < distance[v]) {
-                    distance[v] = newDistance;
+                if (visited[v]) 
+                    continue;
+
+                int d = distance[u] + graph.weight(u, v);
+                
+                if (d < distance[v]) {
+                    distance[v] = d;
                     predecessor[v] = u;
                 }
+
+                if (min == -1 || distance[v] < distance[min]) min = v;
             }
+
+            if (min == -1) 
+                break;
+            
+            u = min;
+            visited[u] = true;
         }
+        
         return new PathResult(distance, predecessor);
     }
 }
